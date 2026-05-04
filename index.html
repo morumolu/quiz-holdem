@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Hold'em</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setup-screen">
+  <div class="setup-box">
+    <h1 data-i18n="gameTitle">ヒントポーカー</h1>
+    <div class="setup-sub" data-i18n="setupSubtitle">Hint Poker — Texas Hold'em Style</div>
+    <div class="setup-row">
+      <span class="setup-label" data-i18n="labelPlayers">プレイヤー数</span>
+      <div class="setup-opts" id="opts-players">
+        <button class="sopt" onclick="setOpt('players',2,this)">2</button>
+        <button class="sopt active" onclick="setOpt('players',3,this)">3</button>
+        <button class="sopt" onclick="setOpt('players',4,this)">4</button>
+        <button class="sopt" onclick="setOpt('players',5,this)">5</button>
+        <button class="sopt" onclick="setOpt('players',6,this)">6</button>
+      </div>
+    </div>
+    <div class="setup-row">
+      <span class="setup-label" data-i18n="labelCpuDiff">CPU強さ</span>
+      <div class="setup-opts">
+        <button class="sopt" onclick="setOpt('cpuDiff','easy',this)" data-i18n="easy">Easy</button>
+        <button class="sopt active" onclick="setOpt('cpuDiff','medium',this)" data-i18n="medium">Medium</button>
+        <button class="sopt" onclick="setOpt('cpuDiff','hard',this)" data-i18n="hard">Hard</button>
+      </div>
+    </div>
+    <div class="setup-row">
+      <span class="setup-label" data-i18n="labelQuizDiff">クイズ難易度</span>
+      <div class="setup-opts">
+        <button class="sopt" onclick="setOpt('quizDiff','easy',this)">Easy<br><span class="sopt-desc" data-i18n="labelQuizEasyDesc">身近なもの</span></button>
+        <button class="sopt active" onclick="setOpt('quizDiff','medium',this)">Medium<br><span class="sopt-desc" data-i18n="labelQuizMedDesc">少し難しい</span></button>
+        <button class="sopt" onclick="setOpt('quizDiff','hard',this)">Hard<br><span class="sopt-desc" data-i18n="labelQuizHardDesc">難問</span></button>
+      </div>
+    </div>
+    <div class="setup-row">
+      <span class="setup-label" data-i18n="labelChips">スタートチップ</span>
+      <div class="setup-opts">
+        <button class="sopt" onclick="setOpt('chips',500,this)">$500</button>
+        <button class="sopt active" onclick="setOpt('chips',1000,this)">$1,000</button>
+        <button class="sopt" onclick="setOpt('chips',2000,this)">$2,000</button>
+      </div>
+    </div>
+    <div class="setup-row">
+      <span class="setup-label" data-i18n="labelLang">言語 / Language</span>
+      <div class="setup-opts">
+        <button class="sopt active" id="lang-ja" onclick="setLang('ja',this)">🇯🇵 日本語</button>
+        <button class="sopt" id="lang-en" onclick="setLang('en',this)">🇺🇸 English</button>
+      </div>
+    </div>
+    <button class="btn-start" id="btn-start-game" onclick="initGame()" data-i18n="btnStart">🃏 ゲームスタート</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game-screen">
+  <div class="game-header">
+    <div><span class="game-title">ヒントポーカー</span><span class="round-badge" id="round-badge">ROUND 1</span></div>
+    <button class="btn-settings" onclick="showSetup()" data-i18n="btnSettings">↩ 設定</button>
+  </div>
+  <div class="phase-bar" id="phase-bar"></div>
+  <div class="ranking-bar" id="ranking-bar"></div>
+
+  <!-- MOBILE: Pot bar -->
+  <div class="pot-bar">
+    <span class="pot-label">POT</span>
+    <span class="pot-amount" id="pot-display-m">$0</span>
+    <div class="pot-chips" id="pot-chips-m"></div>
+  </div>
+
+  <!-- MOBILE: CPU row (horizontal scroll) -->
+  <div id="cpu-row-mobile"></div>
+
+  <!-- MOBILE: Community strip -->
+  <div id="comm-strip">
+    <div class="comm-strip-label" id="comm-label-m">Pre-Flop</div>
+    <div class="comm-cards-row" id="community-cards-m"></div>
+  </div>
+
+  <!-- MOBILE: Human panel -->
+  <div id="human-panel-m"></div>
+
+  <!-- DESKTOP: Oval table -->
+  <div id="table-wrap">
+    <svg id="table-svg" viewBox="0 0 760 460" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="380" cy="175" rx="340" ry="148" class="tbl-felt"/>
+      <ellipse cx="380" cy="175" rx="340" ry="148" class="tbl-rail"/>
+      <ellipse cx="380" cy="175" rx="314" ry="124" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <foreignObject id="pot-fo" x="295" y="22" width="170" height="72">
+        <div xmlns="http://www.w3.org/1999/xhtml" class="pot-center">
+          <div class="pot-label">POT</div>
+          <div class="pot-amount" id="pot-display">$0</div>
+          <div class="pot-chips" id="pot-chips"></div>
+        </div>
+      </foreignObject>
+      <foreignObject id="comm-fo" x="110" y="185" width="540" height="110">
+        <div xmlns="http://www.w3.org/1999/xhtml" id="community-cards" style="display:flex;gap:5px;justify-content:center;align-items:center;height:100%;"></div>
+      </foreignObject>
+    </svg>
+    <div id="seats"></div>
+    <div id="human-seat-wrap" style="display:flex;justify-content:center;padding-top:0.5rem;"></div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls-wrap">
+    <div class="ctrl-title" id="ctrl-title">Your Turn</div>
+    <div class="bet-row">
+      <span class="bet-label">Bet:</span>
+      <input type="number" class="bet-input" id="bet-input" value="20" min="0">
+    </div>
+    <div class="quick-bets" id="quick-bets"></div>
+    <div class="action-btns">
+      <button class="action-btn btn-fold" id="btn-fold" onclick="playerAction('fold')" data-i18n-btn="btnFold">Fold</button>
+      <button class="action-btn btn-check" id="btn-check" onclick="playerAction('check')" data-i18n-btn="btnCheck">Check</button>
+      <button class="action-btn btn-call" id="btn-call" onclick="playerAction('call')">Call</button>
+      <button class="action-btn btn-raise" id="btn-raise" onclick="playerAction('raise')" data-i18n-btn="btnRaise">Raise</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-label" data-i18n="answerLabel">💡 暫定の答え / Your current answer</div>
+      <div class="answer-hint" data-i18n="answerHint">ショーダウンまで何度でも変更できます。自分以外が全員フォールドした場合は答えを明かしません。</div>
+      <div class="answer-row">
+        <input type="text" class="answer-input" id="answer-input" placeholder="例: 水筒、ボトル…">
+        <button class="btn-set-answer" id="btn-set-answer" onclick="setPlayerAnswer()" data-i18n="btnSetAnswer">セット</button>
+      </div>
+      <div class="answer-status" id="answer-status"></div>
+      <div class="answer-locked" id="answer-locked" data-i18n="answerLocked">🔒 ショーダウン中 — 答えは確定されました</div>
+    </div>
+  </div>
+
+  <div class="log-area" id="log-area"></div>
+</div>
+
+<!-- GAME OVER -->
+<div class="gameover-overlay" id="gameover-overlay" style="display:none;">
+  <div class="gameover-box">
+    <div class="gameover-icon" id="go-icon"></div>
+    <div class="gameover-title" id="go-title"></div>
+    <div class="gameover-sub" id="go-sub"></div>
+    <div class="gameover-stats" id="go-stats"></div>
+    <button class="modal-btn" onclick="document.getElementById('gameover-overlay').style.display='none';showSetup();" data-i18n="goPlayAgain">もう一度プレイ</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-ov" id="modal">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div id="modal-answer-el"></div>
+    <div class="modal-results" id="modal-results"></div>
+    <div id="modal-actions"></div>
+  </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

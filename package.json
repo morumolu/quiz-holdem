@@ -1,0 +1,12 @@
+{
+  "name": "quiz-holdem",
+  "version": "1.0.0",
+  "description": "Quiz Hold'em",
+  "scripts": {
+    "dev": "netlify dev",
+    "deploy": "netlify deploy --prod"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
+  }
+}
