@@ -1,7 +1,18 @@
 // Build script: generates js/config.js from environment variables.
-// Run by Netlify's build command, or manually via: node scripts/gen-config.js
+// Run by Netlify's build command, or via: node scripts/gen-config.js
 const fs = require("fs");
 const path = require("path");
+
+// Load .env so this script works before netlify dev injects the vars
+const envPath = path.join(__dirname, "..", ".env");
+if (fs.existsSync(envPath)) {
+  fs.readFileSync(envPath, "utf8")
+    .split("\n")
+    .forEach((line) => {
+      const m = line.match(/^\s*([^#\s][^=]*)\s*=\s*(.*)\s*$/);
+      if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
+    });
+}
 
 const url = process.env.SUPABASE_URL || "";
 const key = process.env.SUPABASE_ANON_KEY || "";
