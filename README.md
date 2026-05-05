@@ -1,26 +1,28 @@
 # Quiz Hold'em
 
-Texas Hold'em スタイルのヒントクイズゲーム
+Texas Hold'em スタイルのヒントクイズゲーム。最大6人（人間 + CPU）でリアルタイム対戦できます。
 
 ## ファイル構成
 
 ```
-hint-poker/
-├── index.html              # メインHTML
-├── css/style.css           # スタイル
+quiz-holdem/
+├── index.html                  # メインHTML
+├── css/style.css               # スタイル
 ├── js/
-│   ├── i18n.js             # 翻訳データ・言語切り替え
-│   └── game.js             # ゲームロジック・描画
+│   ├── i18n.js                 # 翻訳データ・言語切り替え
+│   ├── game.js                 # ゲームロジック・描画
+│   └── multiplayer.js          # マルチプレイヤー層（Supabase連携）
 ├── data/
-│   ├── questions.json      # 通常クイズ（24問）
-│   ├── animals.json        # 動物クイズ（24問）
-│   └── movies.json         # 映画クイズ（25問）
+│   └── movies.json             # 映画クイズ
 ├── netlify/
 │   └── functions/
-│       └── judge.js        # APIプロキシ（Netlify Function）
-├── netlify.toml            # Netlify設定
+│       └── judge.js            # APIプロキシ（Netlify Function）
+├── scripts/
+│   └── gen-config.js           # js/config.js を環境変数から生成するビルドスクリプト
+├── supabase_migration.sql      # Supabase テーブル定義（初回のみ実行）
+├── netlify.toml                # Netlify 設定（ビルドコマンド・リダイレクト）
 ├── package.json
-├── .env.example            # 環境変数のテンプレート
+├── .env.example                # 環境変数のテンプレート
 └── .gitignore
 ```
 
@@ -32,13 +34,11 @@ hint-poker/
 
 - [Node.js](https://nodejs.org/) (v18以上)
 - Anthropic APIキー（[console.anthropic.com](https://console.anthropic.com) で取得）
+- Supabase プロジェクト（マルチプレイヤーを使う場合）
 
 ### 2. セットアップ
 
 ```bash
-# リポジトリに入る
-cd hint-poker
-
 # 依存関係をインストール
 npm install
 
@@ -46,15 +46,27 @@ npm install
 cp .env.example .env
 ```
 
-### 3. .env にAPIキーを設定
+### 3. .env にキーを設定
 
 `.env` ファイルを開いて編集：
 
 ```
 ANTHROPIC_API_KEY=sk-ant-あなたのAPIキー
+
+# マルチプレイヤーを使う場合
+SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
+SUPABASE_ANON_KEY=YOUR_ANON_KEY
 ```
 
-### 4. 起動
+### 4. config.js を生成
+
+```bash
+node scripts/gen-config.js
+```
+
+> `js/config.js` が生成されます（.gitignore 済み）。Supabase キーが未設定の場合は空で生成されます（シングルプレイヤーは動作します）。
+
+### 5. 起動
 
 ```bash
 npm run dev
@@ -80,18 +92,45 @@ npm run deploy
 
 または Netlify ダッシュボードで ZIP ファイルをドラッグ＆ドロップ。
 
-### APIキーの設定（本番）
+### 環境変数の設定（本番）
 
-Netlify ダッシュボード →「Site configuration」→「Environment variables」
+Netlify ダッシュボード → Site configuration → Environment variables
 
-- Key: `ANTHROPIC_API_KEY`
-- Value: あなたのAPIキー
+| Key | 説明 |
+|-----|------|
+| `ANTHROPIC_API_KEY` | クイズ判定用 Anthropic APIキー |
+| `SUPABASE_URL` | Supabase プロジェクト URL |
+| `SUPABASE_ANON_KEY` | Supabase anon キー |
+
+> デプロイ時に `node scripts/gen-config.js` が自動実行され、`js/config.js` が生成されます。
+
+---
+
+## マルチプレイヤーのセットアップ
+
+### 1. Supabase プロジェクトを作成
+
+[supabase.com](https://supabase.com) で新規プロジェクトを作成します。
+
+### 2. テーブルを作成
+
+Supabase ダッシュボード → SQL Editor で `supabase_migration.sql` の内容を実行します。
+
+### 3. Realtime を有効化
+
+Supabase ダッシュボード → Database → Replication で `rooms` と `room_players` テーブルの Realtime を ON にします。
+
+> `supabase_migration.sql` の末尾の `ALTER PUBLICATION` コマンドで自動設定されますが、ダッシュボードで確認することを推奨します。
+
+### 4. キーを設定
+
+Supabase ダッシュボード → Settings → API から URL と anon キーを取得して `.env` に設定し、`node scripts/gen-config.js` を実行します。
 
 ---
 
 ## クイズデータを追加する
 
-`data/` フォルダの JSON ファイルを編集するだけです。
+`data/movies.json` を編集するだけです。
 
 ### ヒントの構造
 
