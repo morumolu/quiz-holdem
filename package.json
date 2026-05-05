@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Quiz Hold'em",
   "scripts": {
-    "dev": "netlify dev",
+    "dev": "node scripts/gen-config.js && netlify dev",
     "deploy": "netlify deploy --prod"
   },
   "devDependencies": {

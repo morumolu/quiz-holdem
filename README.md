@@ -58,19 +58,13 @@ SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
 SUPABASE_ANON_KEY=YOUR_ANON_KEY
 ```
 
-### 4. config.js を生成
-
-```bash
-node scripts/gen-config.js
-```
-
-> `js/config.js` が生成されます（.gitignore 済み）。Supabase キーが未設定の場合は空で生成されます（シングルプレイヤーは動作します）。
-
-### 5. 起動
+### 4. 起動
 
 ```bash
 npm run dev
 ```
+
+> 起動時に `.env` から自動的に `js/config.js` が生成されます。
 
 ブラウザで `http://localhost:8888` を開く
 
