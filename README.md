@@ -49,6 +49,7 @@ cp .env.example .env
 ### 3. .env にAPIキーを設定
 
 `.env` ファイルを開いて編集：
+
 ```
 ANTHROPIC_API_KEY=sk-ant-あなたのAPIキー
 ```
@@ -62,6 +63,7 @@ npm run dev
 ブラウザで `http://localhost:8888` を開く
 
 > `netlify dev` が自動的に以下をやってくれます：
+>
 > - `data/*.json` を静的ファイルとして配信
 > - `/api/judge` → `netlify/functions/judge.js` にルーティング
 > - `.env` の環境変数を読み込み
@@ -81,6 +83,7 @@ npm run deploy
 ### APIキーの設定（本番）
 
 Netlify ダッシュボード →「Site configuration」→「Environment variables」
+
 - Key: `ANTHROPIC_API_KEY`
 - Value: あなたのAPIキー
 
@@ -106,8 +109,8 @@ Netlify ダッシュボード →「Site configuration」→「Environment varia
 }
 ```
 
-| フィールド | 説明 |
-|---|---|
-| `w` | 重要度（2〜14。14=A が最重要） |
-| `t` | ヒントテキスト |
-| `s` | スート記号（`♠` `♥` `♦` `♣`）|
+| フィールド | 説明                           |
+| ---------- | ------------------------------ |
+| `w`        | 重要度（2〜14。14=A が最重要） |
+| `t`        | ヒントテキスト                 |
+| `s`        | スート記号（`♠` `♥` `♦` `♣`）  |
