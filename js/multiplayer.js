@@ -453,6 +453,8 @@ function buildMultiplayerG(roomPlayers, setupConfig) {
 
 function sanitizeGForBroadcast(G) {
   const copy = JSON.parse(JSON.stringify(G));
+  // Tag the writer so recipients can skip their own echoed writes
+  copy._writerId = MP.playerId;
   // Never send the answer to non-host clients
   if (copy.question) delete copy.question.answer;
   // Strip guesses until showdown judging is complete
@@ -491,7 +493,7 @@ function mergeRemoteG(remoteG) {
 }
 
 async function mpWriteState(gameState) {
-  if (!MP.isHost || !MP.roomId) return;
+  if (!MP.roomId || !MP.playerId) return;
   try {
     await sb
       .from("rooms")
@@ -539,8 +541,8 @@ function mpUnsubscribe() {
 }
 
 function mpOnRemoteStateChange(remoteGameState) {
-  // Host ignores its own writes (already has latest state)
-  if (MP.isHost) return;
+  // Skip own writes (Supabase Realtime echoes back the writer's own changes)
+  if (remoteGameState._writerId === MP.playerId) return;
 
   const prevPhase = G.phase;
   G = mergeRemoteG(remoteGameState);
@@ -557,8 +559,8 @@ function mpOnRemoteStateChange(remoteGameState) {
 
   renderAll();
 
-  // Handle game events (showdown results, fold wins)
-  if (G.mpEvent) {
+  // Handle game events (showdown results, fold wins) — non-host only
+  if (!MP.isHost && G.mpEvent) {
     if (G.mpEvent.type === "showdown") {
       const active = G.players.filter((p) =>
         G.mpEvent.activeIds.includes(p.id),
@@ -578,6 +580,22 @@ function mpOnRemoteStateChange(remoteGameState) {
     }
     if (G.mpEvent.type === "roundStart") {
       closeModal();
+      return;
+    }
+  }
+
+  // Host: if a non-host player's write advanced the turn to a CPU, schedule it
+  if (MP.isHost) {
+    const nextP = G.players[G.currentTurnIdx];
+    if (nextP && !nextP.isHuman && !MP.cpuScheduled) {
+      MP.cpuScheduled = true;
+      setTimeout(
+        () => {
+          MP.cpuScheduled = false;
+          cpuTurn(nextP);
+        },
+        600 + Math.random() * 700,
+      );
       return;
     }
   }
@@ -608,8 +626,11 @@ function mpPlayerAction(action) {
   if (action === "raise" && amount < G.bigBlind) amount = G.bigBlind;
   applyAction(player, action, amount);
   disableControls();
-  mpWriteState(G); // async fire-and-forget
-  setTimeout(advanceTurn, 300);
+  // Write AFTER advanceTurn so the broadcast includes the updated currentTurnIdx
+  setTimeout(() => {
+    advanceTurn();
+    mpWriteState(G);
+  }, 300);
 }
 
 function mpSetPlayerAnswer(val) {

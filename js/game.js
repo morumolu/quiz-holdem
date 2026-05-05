@@ -342,6 +342,8 @@ function nextTurn() {
     enableControls();
   } else {
     disableControls(); // another human's turn — wait for Realtime
+    // Host notifies the non-host player it's their turn (e.g. after CPU finishes)
+    if (MP.isHost) mpWriteState(G);
   }
 }
 
