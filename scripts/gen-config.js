@@ -8,7 +8,7 @@ const key = process.env.SUPABASE_ANON_KEY || "";
 
 if (!url || !key) {
   console.warn(
-    "[gen-config] SUPABASE_URL or SUPABASE_ANON_KEY is not set — writing empty config."
+    "[gen-config] SUPABASE_URL or SUPABASE_ANON_KEY is not set — writing empty config.",
   );
 }
 

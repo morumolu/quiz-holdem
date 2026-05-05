@@ -693,22 +693,31 @@ function awardPot(winners, skipReveal) {
     const actEl = document.getElementById("modal-actions");
     actEl.innerHTML = "";
     const remaining = G.players.filter((p) => p.chips > 0);
-    const myPlayer = mpMode ? G.players[MP.seatIndex] : G.players.find((p) => p.isHuman);
+    const myPlayer = mpMode
+      ? G.players[MP.seatIndex]
+      : G.players.find((p) => p.isHuman);
     if (remaining.length >= 2 && myPlayer && myPlayer.chips > 0) {
       if (!mpMode || MP.isHost) {
         const btn = document.createElement("button");
-        btn.className = "modal-btn"; btn.textContent = t("modalNextRound");
-        btn.onclick = nextRound; actEl.appendChild(btn);
+        btn.className = "modal-btn";
+        btn.textContent = t("modalNextRound");
+        btn.onclick = nextRound;
+        actEl.appendChild(btn);
       } else {
         const w = document.createElement("div");
-        w.style.cssText = "font-size:0.7rem;color:rgba(245,240,232,0.4);margin:0.4rem 0;";
+        w.style.cssText =
+          "font-size:0.7rem;color:rgba(245,240,232,0.4);margin:0.4rem 0;";
         w.textContent = "ホストが次のラウンドを開始するまでお待ちください...";
         actEl.appendChild(w);
       }
     }
     const b2 = document.createElement("button");
-    b2.className = "modal-btn sec"; b2.textContent = t("modalBackToSetup");
-    b2.onclick = () => { closeModal(); showSetup(); };
+    b2.className = "modal-btn sec";
+    b2.textContent = t("modalBackToSetup");
+    b2.onclick = () => {
+      closeModal();
+      showSetup();
+    };
     actEl.appendChild(b2);
     document.getElementById("modal").classList.add("open");
   }, 400);
@@ -758,28 +767,40 @@ function showShowdownModal(active, winners, pot) {
   const actEl = document.getElementById("modal-actions");
   actEl.innerHTML = "";
   const remaining = G.players.filter((p) => p.chips > 0);
-  const myPlayer2 = mpMode ? G.players[MP.seatIndex] : G.players.find((p) => p.isHuman);
+  const myPlayer2 = mpMode
+    ? G.players[MP.seatIndex]
+    : G.players.find((p) => p.isHuman);
   if (remaining.length >= 2 && myPlayer2 && myPlayer2.chips > 0) {
     if (!mpMode || MP.isHost) {
       const btn = document.createElement("button");
-      btn.className = "modal-btn"; btn.textContent = t("modalNextRound");
-      btn.onclick = nextRound; actEl.appendChild(btn);
+      btn.className = "modal-btn";
+      btn.textContent = t("modalNextRound");
+      btn.onclick = nextRound;
+      actEl.appendChild(btn);
     } else {
       const w = document.createElement("div");
-      w.style.cssText = "font-size:0.7rem;color:rgba(245,240,232,0.4);margin:0.4rem 0;";
+      w.style.cssText =
+        "font-size:0.7rem;color:rgba(245,240,232,0.4);margin:0.4rem 0;";
       w.textContent = "ホストが次のラウンドを開始するまでお待ちください...";
       actEl.appendChild(w);
     }
   }
   const b2 = document.createElement("button");
-  b2.className = "modal-btn sec"; b2.textContent = t("modalBackToSetup");
-  b2.onclick = () => { closeModal(); showSetup(); };
+  b2.className = "modal-btn sec";
+  b2.textContent = t("modalBackToSetup");
+  b2.onclick = () => {
+    closeModal();
+    showSetup();
+  };
   actEl.appendChild(b2);
   document.getElementById("modal").classList.add("open");
 }
 
 function nextRound() {
-  if (mpMode && !MP.isHost) { closeModal(); return; } // non-host waits for host
+  if (mpMode && !MP.isHost) {
+    closeModal();
+    return;
+  } // non-host waits for host
   closeModal();
   G.players.forEach((p) => {
     const ap = G.allPlayers.find((a) => a.name === p.name);
@@ -793,18 +814,34 @@ function nextRound() {
     showSetup();
     return;
   }
-  if (mpMode && G.players.length < 2) { showSetup(); return; }
-  G.players.forEach((p, i) => { p.id = i; });
+  if (mpMode && G.players.length < 2) {
+    showSetup();
+    return;
+  }
+  G.players.forEach((p, i) => {
+    p.id = i;
+  });
   const q = pickQuestion();
   G.players.forEach((p, i) => {
     p.hand = q.hints[i] || q.hints[0];
-    p.folded = false; p.allIn = false; p.guess = null;
-    p.guessJudged = false; p.guessAccepted = false;
-    p.status = null; p.bet = 0; p.hasActed = false;
+    p.folded = false;
+    p.allIn = false;
+    p.guess = null;
+    p.guessJudged = false;
+    p.guessAccepted = false;
+    p.status = null;
+    p.bet = 0;
+    p.hasActed = false;
   });
-  G.question = q; G.pot = 0; G.communityCards = []; G.showdownLocked = false; G.mpEvent = null;
-  const _cd = document.getElementById("community-cards"); if (_cd) _cd.innerHTML = "";
-  const _cm = document.getElementById("community-cards-m"); if (_cm) _cm.innerHTML = "";
+  G.question = q;
+  G.pot = 0;
+  G.communityCards = [];
+  G.showdownLocked = false;
+  G.mpEvent = null;
+  const _cd = document.getElementById("community-cards");
+  if (_cd) _cd.innerHTML = "";
+  const _cm = document.getElementById("community-cards-m");
+  if (_cm) _cm.innerHTML = "";
   document.getElementById("answer-input").value = "";
   document.getElementById("answer-status").textContent = "";
   document.getElementById("answer-status").className = "answer-status";
@@ -818,7 +855,10 @@ function nextRound() {
     mpWriteState(G);
     G.mpEvent = null;
     // Reset guesses for new round
-    sb.from("rooms").update({ guesses: {} }).eq("id", MP.roomId).catch(() => {});
+    sb.from("rooms")
+      .update({ guesses: {} })
+      .eq("id", MP.roomId)
+      .catch(() => {});
   }
   startPhase("preflop");
 }
@@ -896,8 +936,14 @@ function checkGameOver() {
   const others = G.allPlayers.filter((p) => !p.isHuman);
   const humanChips = human ? human.chips : 0;
   const totalOtherChips = others.reduce((s, p) => s + p.chips, 0);
-  if (humanChips <= 0) { showGameOver("lose"); return true; }
-  if (totalOtherChips <= 0) { showGameOver("win"); return true; }
+  if (humanChips <= 0) {
+    showGameOver("lose");
+    return true;
+  }
+  if (totalOtherChips <= 0) {
+    showGameOver("win");
+    return true;
+  }
   return false;
 }
 
@@ -1127,7 +1173,10 @@ function renderSeats() {
   seatsEl.innerHTML = "";
   const myIdx = mpMode ? MP.seatIndex : 0;
   // Build visual order: current client's seat at index 0 (bottom), others follow
-  const visualOrder = [myIdx, ...G.players.map((_, i) => i).filter(i => i !== myIdx)];
+  const visualOrder = [
+    myIdx,
+    ...G.players.map((_, i) => i).filter((i) => i !== myIdx),
+  ];
   const pos = seatPositions(G.players.length);
   const labelMap = t("badgeLabels");
 
@@ -1139,9 +1188,16 @@ function renderSeats() {
       const isActive = myIdx === G.currentTurnIdx;
       const dlrHTML = isDealer ? '<span class="dlr-btn">D</span>' : "";
       const badgeHTML = hp.status
-        ? `<span class="badge badge-${hp.status}">${labelMap[hp.status] || hp.status}</span>` : "";
+        ? `<span class="badge badge-${hp.status}">${labelMap[hp.status] || hp.status}</span>`
+        : "";
       const guessTag = makeGuessTag(hp);
-      humanWrap.innerHTML = buildHumanSeat(hp, isActive, dlrHTML, badgeHTML, guessTag);
+      humanWrap.innerHTML = buildHumanSeat(
+        hp,
+        isActive,
+        dlrHTML,
+        badgeHTML,
+        guessTag,
+      );
     }
   }
 
@@ -1158,7 +1214,8 @@ function renderSeats() {
     const isActive = actualIdx === G.currentTurnIdx;
     const dlrHTML = isDealer ? '<span class="dlr-btn">D</span>' : "";
     const badgeHTML = p.status
-      ? `<span class="badge badge-${p.status}">${labelMap[p.status] || p.status}</span>` : "";
+      ? `<span class="badge badge-${p.status}">${labelMap[p.status] || p.status}</span>`
+      : "";
     const guessTag = makeGuessTag(p);
     seat.innerHTML = buildCpuSeat(p, isActive, dlrHTML, badgeHTML, guessTag);
     seatsEl.appendChild(seat);
@@ -1234,7 +1291,10 @@ function updatePotDisplay() {
 }
 
 function updateControlsUI() {
-  if (G.phase === "showdown") { disableActionButtons(); return; }
+  if (G.phase === "showdown") {
+    disableActionButtons();
+    return;
+  }
   const myIdx = mpMode ? MP.seatIndex : 0;
   const player = G.players[myIdx];
   if (!player) return;
@@ -1259,13 +1319,15 @@ function updateControlsUI() {
   const qb = document.getElementById("quick-bets");
   qb.innerHTML = "";
   const vals = [
-    G.bigBlind, G.bigBlind * 2,
+    G.bigBlind,
+    G.bigBlind * 2,
     Math.floor((G.pot + G.players.reduce((s, p) => s + p.bet, 0)) * 0.5),
     player.chips,
   ].filter((v) => v > 0 && v <= player.chips);
   [...new Set(vals)].slice(0, 5).forEach((v) => {
     const b = document.createElement("button");
-    b.className = "qb-btn"; b.textContent = `$${v}`;
+    b.className = "qb-btn";
+    b.textContent = `$${v}`;
     b.onclick = () => (document.getElementById("bet-input").value = v);
     qb.appendChild(b);
   });
@@ -1285,7 +1347,8 @@ function enableControls() {
   } else {
     callBtn.disabled = toCall <= 0 || p.chips === 0;
   }
-  document.getElementById("btn-raise").disabled = p.chips <= toCall || p.chips === 0;
+  document.getElementById("btn-raise").disabled =
+    p.chips <= toCall || p.chips === 0;
 }
 function disableControls() {
   disableActionButtons();
