@@ -4,7 +4,7 @@
   "description": "Quiz Hold'em",
   "scripts": {
     "dev": "node scripts/gen-config.js && netlify dev",
-    "deploy": "netlify deploy --prod"
+    "deploy": "node scripts/gen-config.js && netlify deploy --prod"
   },
   "devDependencies": {
     "netlify-cli": "^17.0.0",
